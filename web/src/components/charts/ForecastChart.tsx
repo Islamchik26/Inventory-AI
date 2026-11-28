@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CHART, SALES_COLOR, modelColor } from '../../lib/colors'
 import { axisFormatter, fmt1, fmtDateLong, fmtDateShort, fmtInt, niceTicks } from '../../lib/format'
 import { ChartLegend, type LegendItem } from './ChartLegend'
@@ -7,6 +7,14 @@ import { ChartLegend, type LegendItem } from './ChartLegend'
 export interface ForecastLine {
   model: string
   values: number[]
+}
+
+/** Prediction interval drawn as a shaded range behind a model's line. */
+export interface ForecastBand {
+  model: string
+  level: 80 | 95
+  lo: number[]
+  hi: number[]
 }
 
 export interface ForecastChartProps {
@@ -19,17 +27,33 @@ export interface ForecastChartProps {
   /** Draws what actually sold in the forecast period. */
   showActual: boolean
   forecasts: ForecastLine[]
+  /** Optional range bands (draw the wider one first). */
+  bands?: ForecastBand[]
   height?: number
   /** Totals are whole units; single items show one decimal in the tooltip. */
   decimals?: 0 | 1
 }
 
-type Row = { date: string; sales?: number } & Record<string, number | string | undefined>
+type Row = { date: string; sales?: number } & Record<string, number | [number, number] | string | undefined>
 
-const fKey = (i: number) => `f${i}` // model names contain spaces/parentheses, so use index keys
+// Model names contain spaces/parentheses, so rows use index keys.
+const fKey = (i: number) => `f${i}`
+const bKey = (i: number) => `b${i}`
+const BAND_OPACITY = { 80: 0.24, 95: 0.12 } as const
 
-/** History + forecast for one series or a total, with "today" marked and an optional "what actually happened" line. */
-export function ForecastChart({ historyDates, history, historyDays = 56, testDates, actual, showActual, forecasts, height = 300, decimals = 0 }: ForecastChartProps) {
+/** History + forecast for one series or a total, with "today" marked, optional range bands and an optional "what actually happened" line. */
+export function ForecastChart({
+  historyDates,
+  history,
+  historyDays = 56,
+  testDates,
+  actual,
+  showActual,
+  forecasts,
+  bands = [],
+  height = 300,
+  decimals = 0,
+}: ForecastChartProps) {
   const start = Math.max(0, historyDates.length - historyDays)
   const today = historyDates.at(-1)
 
@@ -39,10 +63,11 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
     testDates.forEach((date, t) => {
       const row: Row = { date, sales: showActual ? actual[t] : undefined }
       forecasts.forEach((f, i) => (row[fKey(i)] = f.values[t]))
+      bands.forEach((b, i) => (row[bKey(i)] = [b.lo[t], b.hi[t]]))
       out.push(row)
     })
     return out
-  }, [start, historyDates, history, testDates, actual, showActual, forecasts])
+  }, [start, historyDates, history, testDates, actual, showActual, forecasts, bands])
 
   const byDate = useMemo(() => new Map(rows.map((r) => [r.date, r])), [rows])
 
@@ -55,13 +80,25 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
   const fmtValue = decimals === 1 ? fmt1 : fmtInt
   const { yTicks, yTick } = useMemo(() => {
     let max = 0
-    for (const r of rows) for (const [k, v] of Object.entries(r)) if (k !== 'date' && typeof v === 'number' && v > max) max = v
+    for (const r of rows)
+      for (const [k, v] of Object.entries(r)) {
+        if (k === 'date') continue
+        const top = Array.isArray(v) ? v[1] : v
+        if (typeof top === 'number' && top > max) max = top
+      }
     const yTicks = niceTicks(max)
     return { yTicks, yTick: axisFormatter(yTicks.at(-1)!) }
   }, [rows])
+
   const legend: LegendItem[] = [
     { label: showActual ? 'Actual sales' : 'Sales (history)', color: SALES_COLOR },
     ...forecasts.map((f) => ({ label: `${f.model} forecast`, color: modelColor(f.model) })),
+    ...bands.map((b) => ({
+      label: `${b.model} ${b.level}% range`,
+      color: `${modelColor(b.model)}${b.level === 80 ? '66' : '33'}`,
+      outline: modelColor(b.model),
+      shape: 'box' as const,
+    })),
   ]
 
   return (
@@ -101,8 +138,13 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
                 const isForecast = row.date > (today ?? '')
                 const items = [
                   ...(row.sales !== undefined ? [{ name: isForecast ? 'Actual sales' : 'Sales', color: SALES_COLOR, value: row.sales }] : []),
-                  ...forecasts.map((f, i) => ({ name: f.model, color: modelColor(f.model), value: row[fKey(i)] as number | undefined })).filter((x) => x.value !== undefined),
+                  ...forecasts
+                    .map((f, i) => ({ name: f.model, color: modelColor(f.model), value: row[fKey(i)] as number | undefined }))
+                    .filter((x) => x.value !== undefined),
                 ]
+                const ranges = bands
+                  .map((b, i) => ({ name: `${b.model} ${b.level}% range`, range: row[bKey(i)] as [number, number] | undefined }))
+                  .filter((x) => x.range)
                 return (
                   <div className="min-w-44 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg">
                     <p className="mb-1.5 font-medium text-slate-500">
@@ -116,10 +158,31 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
                         <span className="text-slate-500">{it.name}</span>
                       </div>
                     ))}
+                    {ranges.map((r) => (
+                      <div key={r.name} className="flex items-center gap-2 py-0.5">
+                        <span className="w-3" />
+                        <span className="font-semibold tabular-nums text-slate-900">
+                          {fmtValue(r.range![0])}–{fmtValue(r.range![1])}
+                        </span>
+                        <span className="text-slate-500">{r.name}</span>
+                      </div>
+                    ))}
                   </div>
                 )
               }}
             />
+            {bands.map((b, i) => (
+              <Area
+                key={`${b.model}-${b.level}`}
+                type="linear"
+                dataKey={bKey(i)}
+                stroke="none"
+                fill={modelColor(b.model)}
+                fillOpacity={BAND_OPACITY[b.level]}
+                activeDot={false}
+                isAnimationActive={false}
+              />
+            ))}
             <Line
               type="linear"
               dataKey="sales"

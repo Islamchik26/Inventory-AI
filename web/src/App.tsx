@@ -3,7 +3,8 @@ import { AppLayout } from './components/layout/AppLayout'
 import { ErrorPanel, LoadingScreen } from './components/ui/States'
 import { DataProvider } from './data/DataContext'
 import { OverviewPage } from './pages/OverviewPage'
-import { ItemPage, ModelsPage, NotFoundPage } from './pages/Placeholders'
+import { ItemPage } from './pages/ItemPage'
+import { ModelsPage, NotFoundPage } from './pages/Placeholders'
 import { StorePage } from './pages/StorePage'
 
 function RouteError() {
