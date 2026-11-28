@@ -1,0 +1,5 @@
+node_modules
+dist
+*.local
+# copied from ../app_data by `npm run sync-data`; app_data/ is the single source
+public/data
