@@ -15,6 +15,7 @@ import { wape } from '../lib/dashboard'
 import { parseCompare, writeCompare } from '../lib/itemView'
 import { seriesKey } from '../lib/parse'
 import { useInventory } from '../state/InventoryContext'
+import { usePageTitle } from '../state/usePageTitle'
 import { useSettings } from '../state/useSettings'
 
 type BandMode = 'both' | '80' | '95' | 'off'
@@ -34,6 +35,7 @@ export function ItemPage() {
   const [showActual, setShowActual] = useState(false)
   const [bandMode, setBandMode] = useState<BandMode>('both')
   const intervals = useIntervals(data.testDates)
+  usePageTitle(`${itemId} in ${storeId}`)
 
   const key = seriesKey(storeId, itemId)
   const series = data.series.get(key)

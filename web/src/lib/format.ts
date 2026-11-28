@@ -36,6 +36,17 @@ export function niceTicks(max: number, maxTicks = 4): number[] {
   return ticks
 }
 
+/** Round ticks covering [min, max] (not forced to start at 0), step 1, 2, 2.5 or 5 × 10^n. */
+export function niceScale(min: number, max: number, maxTicks = 6): number[] {
+  if (!(max > min)) return [min - 1, min, min + 1]
+  const raw = (max - min) / maxTicks
+  const pow = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)!
+  const ticks: number[] = []
+  for (let t = Math.floor(min / step) * step; t < max + step - 1e-9; t += step) ticks.push(+t.toFixed(10))
+  return ticks
+}
+
 /** Fraction -> percent: 0.48154 -> "48.2%" */
 export const fmtPct = (fraction: number, digits = 1) => (Number.isFinite(fraction) ? `${(fraction * 100).toFixed(digits)}%` : '–')
 

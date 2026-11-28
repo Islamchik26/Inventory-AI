@@ -1,11 +1,15 @@
+import { lazy } from 'react'
 import { createBrowserRouter, RouterProvider, useRouteError } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
 import { ErrorPanel, LoadingScreen } from './components/ui/States'
 import { DataProvider } from './data/DataContext'
 import { OverviewPage } from './pages/OverviewPage'
-import { ItemPage } from './pages/ItemPage'
-import { ModelsPage, NotFoundPage } from './pages/Placeholders'
-import { StorePage } from './pages/StorePage'
+import { NotFoundPage } from './pages/NotFoundPage'
+
+// The overview is the landing page; the others load on first visit.
+const StorePage = lazy(() => import('./pages/StorePage').then((m) => ({ default: m.StorePage })))
+const ItemPage = lazy(() => import('./pages/ItemPage').then((m) => ({ default: m.ItemPage })))
+const ModelsPage = lazy(() => import('./pages/ModelsPage').then((m) => ({ default: m.ModelsPage })))
 
 function RouteError() {
   const error = useRouteError()

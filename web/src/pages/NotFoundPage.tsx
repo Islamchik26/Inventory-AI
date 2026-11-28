@@ -1,12 +1,9 @@
-// Temporary pages for routes built in later phases (models: phase 5).
 import { AppLink } from '../components/ui/AppLink'
 import { EmptyState } from '../components/ui/States'
-
-export function ModelsPage() {
-  return <EmptyState title="Models">The model comparison page is coming in a later build phase.</EmptyState>
-}
+import { usePageTitle } from '../state/usePageTitle'
 
 export function NotFoundPage() {
+  usePageTitle('Page not found')
   return (
     <EmptyState title="Page not found">
       <AppLink to="/" className="font-medium text-teal-700 hover:underline">

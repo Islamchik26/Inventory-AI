@@ -11,6 +11,7 @@ import { downloadText } from '../data/download'
 import { fmt1, fmtInt } from '../lib/format'
 import { purchaseOrderCsv, purchaseOrderFileName } from '../lib/storeTable'
 import { useInventory } from '../state/InventoryContext'
+import { usePageTitle } from '../state/usePageTitle'
 import { useSettings } from '../state/useSettings'
 
 export function StorePage() {
@@ -18,6 +19,7 @@ export function StorePage() {
   const data = useData()
   const inv = useInventory()
   const { settings } = useSettings()
+  usePageTitle(`Store ${storeId}`)
   const recs = inv.byStore.get(storeId)
   const summary = inv.storeSummary.get(storeId)
   const total = data.storeTotals.get(storeId)

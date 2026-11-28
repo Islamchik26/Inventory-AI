@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useData } from '../../data/DataContext'
 import { InventoryProvider } from '../../state/InventoryContext'
@@ -16,7 +16,15 @@ export function AppLayout() {
       <div className="min-h-screen">
         <Header />
         <main className="mx-auto max-w-7xl px-6 py-6">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-24" role="status" aria-label="Loading page">
+                <span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-teal-600" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="mx-auto max-w-7xl px-6 pb-8 pt-2 text-xs text-slate-400">
           Team Gentlewomen · M5 Walmart data, {meta.state} · {meta.category} · top {meta.nItems} items × {meta.stores.length} stores · stock levels are

@@ -5,11 +5,13 @@ import { Card, CardHeader, KpiCard } from '../components/ui/Card'
 import { useData } from '../data/DataContext'
 import { fmtInt, fmtPct } from '../lib/format'
 import { useInventory } from '../state/InventoryContext'
+import { usePageTitle } from '../state/usePageTitle'
 
 export function OverviewPage() {
   const data = useData()
   const { meta, stateTotal, modelComparison } = data
   const inv = useInventory()
+  usePageTitle(`${meta.state} overview`)
   const comparison = modelComparison.find((r) => r.model === inv.model)
   const needOrder = inv.total.shortageRisk + inv.total.reorder
 
