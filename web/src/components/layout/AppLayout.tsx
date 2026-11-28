@@ -9,7 +9,10 @@ export function AppLayout() {
   const { pathname } = useLocation()
 
   // New page: start at the top (changing a control keeps the scroll position).
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // Braces matter: an effect may only return a cleanup function, and newer browsers return a Promise from scrollTo.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <InventoryProvider>

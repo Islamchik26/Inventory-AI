@@ -1,0 +1,25 @@
+# Netlify: the app lives in web/, but the build reads ../app_data (copied by `npm run sync-data`),
+# so the base is web/ inside the full repository checkout.
+[build]
+  base = "web"
+  command = "npm run ci"   # tests (incl. the acceptance check), then build
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Single-page app: every route serves index.html (existing files are served first).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
