@@ -1,0 +1,6 @@
+store_id,items,shortage_risk,reorder,ok,stock_now_units,forecast_next_7d_units,suggested_order_units
+CA_1,300,92,148,60,24173,12111,8419
+CA_2,300,71,145,84,23041,10210,5516
+CA_3,300,87,152,61,33468,16855,10745
+CA_4,300,105,147,48,12580,6409,4875
+CA total,1200,355,592,253,93262,45585,29555
