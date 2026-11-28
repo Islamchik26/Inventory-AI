@@ -1,0 +1,28 @@
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { useData } from '../../data/DataContext'
+import { InventoryProvider } from '../../state/InventoryContext'
+import { Header } from './Header'
+
+export function AppLayout() {
+  const { meta } = useData()
+  const { pathname } = useLocation()
+
+  // New page: start at the top (changing a control keeps the scroll position).
+  useEffect(() => window.scrollTo(0, 0), [pathname])
+
+  return (
+    <InventoryProvider>
+      <div className="min-h-screen">
+        <Header />
+        <main className="mx-auto max-w-7xl px-6 py-6">
+          <Outlet />
+        </main>
+        <footer className="mx-auto max-w-7xl px-6 pb-8 pt-2 text-xs text-slate-400">
+          Team Gentlewomen · M5 Walmart data, {meta.state} · {meta.category} · top {meta.nItems} items × {meta.stores.length} stores · stock levels are
+          simulated
+        </footer>
+      </div>
+    </InventoryProvider>
+  )
+}
