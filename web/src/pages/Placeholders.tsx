@@ -1,12 +1,7 @@
-// Temporary pages for routes built in later phases (store: phase 3, item: phase 4, models: phase 5).
+// Temporary pages for routes built in later phases (item: phase 4, models: phase 5).
 import { useParams } from 'react-router'
 import { AppLink } from '../components/ui/AppLink'
 import { EmptyState } from '../components/ui/States'
-
-export function StorePage() {
-  const { storeId } = useParams()
-  return <EmptyState title={`Store ${storeId}`}>The store page is coming in the next build phase.</EmptyState>
-}
 
 export function ItemPage() {
   const { storeId, itemId } = useParams()

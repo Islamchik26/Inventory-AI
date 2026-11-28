@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { axisFormatter, fmtCompact, fmtDateLong, fmtDateShort, fmtDays, fmtInt, fmtPct } from './format'
+import { axisFormatter, niceTicks, fmtCompact, fmtDateLong, fmtDateShort, fmtDays, fmtInt, fmtPct } from './format'
 import { applySettings, maxLeadTime, parseSettings, toInventoryParams, type SettingsContext } from './settings'
 import type { Meta } from './types'
 
@@ -58,6 +58,11 @@ describe('formatting', () => {
     expect(fmtInt(NaN)).toBe('–')
     expect([0, 2500, 7500, 10000].map(axisFormatter(10000))).toEqual(['0', '2.5K', '7.5K', '10K'])
     expect([0, 2500].map(axisFormatter(9000))).toEqual(['0', '2,500'])
+    expect(niceTicks(2550)).toEqual([0, 1000, 2000, 3000])
+    expect(niceTicks(1290)).toEqual([0, 500, 1000, 1500])
+    expect(niceTicks(9800)).toEqual([0, 2500, 5000, 7500, 10000])
+    expect(niceTicks(6.2)).toEqual([0, 2, 4, 6, 8])
+    expect(niceTicks(0)).toEqual([0, 1])
   })
 
   it('formats ISO days without time-zone shifts', () => {

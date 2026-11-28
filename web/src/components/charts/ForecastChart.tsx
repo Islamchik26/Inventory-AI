@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CHART, SALES_COLOR, modelColor } from '../../lib/colors'
-import { axisFormatter, fmt1, fmtDateLong, fmtDateShort, fmtInt } from '../../lib/format'
+import { axisFormatter, fmt1, fmtDateLong, fmtDateShort, fmtInt, niceTicks } from '../../lib/format'
 import { ChartLegend, type LegendItem } from './ChartLegend'
 
 export interface ForecastLine {
@@ -53,10 +53,11 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
   }, [rows, today])
 
   const fmtValue = decimals === 1 ? fmt1 : fmtInt
-  const yTick = useMemo(() => {
+  const { yTicks, yTick } = useMemo(() => {
     let max = 0
     for (const r of rows) for (const [k, v] of Object.entries(r)) if (k !== 'date' && typeof v === 'number' && v > max) max = v
-    return axisFormatter(max)
+    const yTicks = niceTicks(max)
+    return { yTicks, yTick: axisFormatter(yTicks.at(-1)!) }
   }, [rows])
   const legend: LegendItem[] = [
     { label: showActual ? 'Actual sales' : 'Sales (history)', color: SALES_COLOR },
@@ -90,7 +91,7 @@ export function ForecastChart({ historyDates, history, historyDays = 56, testDat
               interval={0}
               minTickGap={8}
             />
-            <YAxis tickFormatter={yTick} tick={{ fill: CHART.tick, fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
+            <YAxis ticks={yTicks} domain={[0, yTicks.at(-1)!]} tickFormatter={yTick} tick={{ fill: CHART.tick, fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
             {today && <ReferenceLine x={today} stroke={CHART.today} strokeWidth={1} label={{ value: 'Today', position: 'insideTopLeft', fill: CHART.tick, fontSize: 11 }} />}
             <Tooltip
               cursor={{ stroke: CHART.today, strokeWidth: 1 }}

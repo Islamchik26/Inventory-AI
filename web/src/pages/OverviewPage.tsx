@@ -1,11 +1,8 @@
-import { useMemo, useState } from 'react'
-import { ForecastChart } from '../components/charts/ForecastChart'
 import { StatusBars } from '../components/charts/StatusBars'
+import { TotalForecastCard } from '../components/charts/TotalForecastCard'
 import { StoreCard } from '../components/overview/StoreCard'
 import { Card, CardHeader, KpiCard } from '../components/ui/Card'
-import { Toggle } from '../components/ui/Toggle'
 import { useData } from '../data/DataContext'
-import { sumOf, wape } from '../lib/dashboard'
 import { fmtInt, fmtPct } from '../lib/format'
 import { useInventory } from '../state/InventoryContext'
 
@@ -13,10 +10,6 @@ export function OverviewPage() {
   const data = useData()
   const { meta, stateTotal, modelComparison } = data
   const inv = useInventory()
-  const [showActual, setShowActual] = useState(false)
-
-  const forecast = stateTotal.forecasts[inv.model]
-  const forecasts = useMemo(() => [{ model: inv.model, values: forecast }], [inv.model, forecast])
   const comparison = modelComparison.find((r) => r.model === inv.model)
   const needOrder = inv.total.shortageRisk + inv.total.reorder
 
@@ -72,28 +65,12 @@ export function OverviewPage() {
         />
       </div>
 
-      <Card>
-        <CardHeader
-          title={`${meta.state} total: daily units sold and forecast`}
-          subtitle={`Last 8 weeks of sales and the 28-day ${inv.model} forecast, summed over all ${fmtInt(data.seriesList.length)} series`}
-          actions={<Toggle checked={showActual} onChange={setShowActual} label="Show what actually happened" />}
-        />
-        <div className="px-5 pb-4 pt-3">
-          <ForecastChart
-            historyDates={data.historyDates}
-            history={stateTotal.history}
-            testDates={data.testDates}
-            actual={stateTotal.actual}
-            showActual={showActual}
-            forecasts={forecasts}
-          />
-          <p className="mt-2 min-h-4 text-xs text-slate-500">
-            {showActual
-              ? `Over the 28 days, ${inv.model} forecast ${fmtInt(sumOf(forecast))} units against ${fmtInt(sumOf(stateTotal.actual))} actually sold; daily error on the state total (WAPE) ${fmtPct(wape(stateTotal.actual, forecast))}.`
-              : 'Turn on "Show what actually happened" to compare the forecast with real sales.'}
-          </p>
-        </div>
-      </Card>
+      <TotalForecastCard
+        title={`${meta.state} total: daily units sold and forecast`}
+        subtitle={`Last 8 weeks of sales and the 28-day ${inv.model} forecast, summed over all ${fmtInt(data.seriesList.length)} series`}
+        total={stateTotal}
+        model={inv.model}
+      />
 
       <section aria-labelledby="stores-heading" className="space-y-4">
         <h2 id="stores-heading" className="text-base font-semibold text-slate-900">
