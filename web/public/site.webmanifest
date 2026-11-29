@@ -1,0 +1,13 @@
+{
+  "name": "Inventory AI",
+  "short_name": "Inventory AI",
+  "description": "Demand forecasts and reorder planning",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0E3B38",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
