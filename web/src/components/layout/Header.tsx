@@ -4,6 +4,7 @@ import { AppLink, AppNavLink } from '../ui/AppLink'
 import { InfoTip } from '../ui/InfoTip'
 import { CalendarIcon } from '../ui/icons'
 import { GlobalControls } from './GlobalControls'
+import { storeLabel } from '../../lib/labels'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`
@@ -25,7 +26,7 @@ export function Header() {
           </AppNavLink>
           {meta.stores.map((s) => (
             <AppNavLink key={s} to={`/store/${s}`} className={navCls}>
-              {s}
+              {storeLabel(s)}
             </AppNavLink>
           ))}
           <AppNavLink to="/models" className={navCls}>

@@ -50,15 +50,15 @@ describe('purchase order CSV', () => {
     const withOrder = ca1.filter((r) => r.suggestedOrder > 0)
     expect(csv.rows).toHaveLength(withOrder.length)
     expect(csv.fields).toEqual([
-      'order_date', 'store_id', 'item_id', 'dept_id', 'status', 'order_units', 'stock_now_simulated',
+      'order_date', 'store_id', 'store_name', 'item_id', 'dept_id', 'department', 'status', 'order_units', 'stock_now_simulated',
       'forecast_next_7d', 'forecast_next_14d', 'safety_stock', 'target_level', 'model', 'service_level_pct', 'lead_time_days',
     ])
-    expect(csv.rows.every((r) => r.store_id === 'CA_1' && Number(r.order_units) > 0)).toBe(true)
+    expect(csv.rows.every((r) => r.store_id === 'CA_1' && r.store_name === 'Store 1' && Number(r.order_units) > 0)).toBe(true)
     expect(csv.rows[0].status).toBe('Shortage risk')
     expect(csv.rows.reduce((s, r) => s + Number(r.order_units), 0)).toBe(view.storeSummary.get('CA_1')!.orderUnits)
   })
 
   it('names the file after the store, date and settings', () => {
-    expect(purchaseOrderFileName(ctx)).toBe('purchase-order_CA_1_2016-04-24_TFT-bias-corrected_SL95_L7.csv')
+    expect(purchaseOrderFileName(ctx)).toBe('purchase-order_Store-1_2016-04-24_TFT-bias-corrected_SL95_L7.csv')
   })
 })

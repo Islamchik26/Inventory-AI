@@ -92,11 +92,11 @@ export function buildFindings(meta: Meta, comparison: ModelComparisonRow[], simu
     out.push({ title: `Validation picked ${meta.bestModel}`, body: `Choosing the model with the lowest 7-day validation error selected ${meta.bestModel}.` })
   }
 
-  // 5. More data (separate CA_1 experiment; these numbers are not in the exported files)
+  // 5. More data (separate single-store experiment on CA_1; these numbers are not in the exported files)
   out.push({
     title: 'More data: no accuracy gain, but one model for all stores',
     body:
-      'Training on all 4 stores instead of one gave no accuracy gain on CA_1 when each was tuned to its best setting (7-day WAPE 28.2% vs 27.8%). ' +
+      'Training on all 4 stores instead of one gave no accuracy gain on Store 1 when each was tuned to its best setting (7-day WAPE 28.2% vs 27.8%). ' +
       'The whole-state model is still useful in practice: one model serves all stores, and it enables the store dashboards and transfers.',
   })
   return out

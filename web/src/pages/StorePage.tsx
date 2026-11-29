@@ -13,13 +13,14 @@ import { purchaseOrderCsv, purchaseOrderFileName } from '../lib/storeTable'
 import { useInventory } from '../state/InventoryContext'
 import { usePageTitle } from '../state/usePageTitle'
 import { useSettings } from '../state/useSettings'
+import { stateLabel, storeLabel, storeList } from '../lib/labels'
 
 export function StorePage() {
   const { storeId = '' } = useParams()
   const data = useData()
   const inv = useInventory()
   const { settings } = useSettings()
-  usePageTitle(`Store ${storeId}`)
+  usePageTitle(storeLabel(storeId))
   const recs = inv.byStore.get(storeId)
   const summary = inv.storeSummary.get(storeId)
   const total = data.storeTotals.get(storeId)
@@ -27,7 +28,7 @@ export function StorePage() {
   if (!recs || !summary || !total) {
     return (
       <EmptyState title={`Unknown store "${storeId}"`}>
-        Stores in this dataset: {data.meta.stores.join(', ')}.{' '}
+        Stores in this dataset: {storeList(data.meta.stores)}.{' '}
         <AppLink to="/" className="font-medium text-teal-700 hover:underline">
           Back to the overview
         </AppLink>
@@ -54,11 +55,16 @@ export function StorePage() {
         <div>
           <nav className="text-xs text-slate-500" aria-label="Breadcrumb">
             <AppLink to="/" className="hover:underline">
-              {data.meta.state} overview
+              {stateLabel(data.meta.state)} overview
             </AppLink>{' '}
-            / <span className="text-slate-700">{storeId}</span>
+            / <span className="text-slate-700">{storeLabel(storeId)}</span>
           </nav>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">Store {storeId}</h1>
+          <h1 className="mt-1 text-xl font-semibold text-slate-900">
+            {storeLabel(storeId)}{' '}
+            <span className="ml-1 align-middle text-xs font-normal text-slate-400" title="Store code in the M5 dataset and the notebook exports">
+              data code {storeId}
+            </span>
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
             {fmtInt(summary.items)} items · reorder plan with {inv.model}, {settings.serviceLevel}% service level, {inv.params.leadTime}-day lead time
           </p>
@@ -79,7 +85,7 @@ export function StorePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Forecast demand, next 7 days" value={fmtInt(summary.forecast7dUnits)} unit="units" detail={`${storeId}, ${inv.model}`} />
+        <KpiCard label="Forecast demand, next 7 days" value={fmtInt(summary.forecast7dUnits)} unit="units" detail={`${storeLabel(storeId)}, ${inv.model}`} />
         <KpiCard
           label="Items at shortage risk"
           value={fmtInt(summary.shortageRisk)}
@@ -97,7 +103,7 @@ export function StorePage() {
       </div>
 
       <TotalForecastCard
-        title={`${storeId} total: daily units sold and forecast`}
+        title={`${storeLabel(storeId)} total: daily units sold and forecast`}
         subtitle={`Last 8 weeks of sales and the 28-day ${inv.model} forecast, summed over the store's ${fmtInt(summary.items)} items`}
         total={total}
         model={inv.model}

@@ -3,6 +3,7 @@ import type { Transfer } from '../../lib/types'
 import { AppLink } from '../ui/AppLink'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/States'
+import { storeLabel } from '../../lib/labels'
 
 function TransferTable({ storeId, rows, direction }: { storeId: string; rows: Transfer[]; direction: 'in' | 'out' }) {
   const total = rows.reduce((s, t) => s + t.units, 0)
@@ -46,7 +47,7 @@ function TransferTable({ storeId, rows, direction }: { storeId: string; rows: Tr
                   </td>
                   <td>
                     <AppLink to={`/store/${direction === 'in' ? t.fromStore : t.toStore}`} className="text-slate-700 hover:underline">
-                      {direction === 'in' ? t.fromStore : t.toStore}
+                      {storeLabel(direction === 'in' ? t.fromStore : t.toStore)}
                     </AppLink>
                   </td>
                   <td className="text-right font-semibold tabular-nums">{fmtInt(t.units)}</td>

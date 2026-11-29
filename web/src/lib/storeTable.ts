@@ -1,6 +1,7 @@
 // Filtering, sorting and export for the store recommendations table (pure functions).
 import Papa from 'papaparse'
 import type { Recommendation } from './inventory'
+import { deptLabel, storeLabel } from './labels'
 import type { Status } from './types'
 
 export type SortKey = 'item' | 'dept' | 'status' | 'stock' | 'cover' | 'leadDemand' | 'safety' | 'target' | 'order'
@@ -95,8 +96,10 @@ export function purchaseOrderCsv(recs: Recommendation[], ctx: PurchaseOrderConte
     .map((r) => ({
       order_date: ctx.orderDate,
       store_id: r.storeId,
+      store_name: storeLabel(r.storeId),
       item_id: r.itemId,
       dept_id: r.deptId,
+      department: deptLabel(r.deptId),
       status: r.status,
       order_units: r.suggestedOrder,
       stock_now_simulated: r.stockNow,
@@ -112,4 +115,4 @@ export function purchaseOrderCsv(recs: Recommendation[], ctx: PurchaseOrderConte
 }
 
 export const purchaseOrderFileName = (ctx: PurchaseOrderContext) =>
-  `purchase-order_${ctx.storeId}_${ctx.orderDate}_${ctx.model.replace(/[^A-Za-z0-9]+/g, '-').replace(/-+$/, '')}_SL${ctx.serviceLevel}_L${ctx.leadTime}.csv`
+  `purchase-order_${storeLabel(ctx.storeId).replace(/\s+/g, '-')}_${ctx.orderDate}_${ctx.model.replace(/[^A-Za-z0-9]+/g, '-').replace(/-+$/, '')}_SL${ctx.serviceLevel}_L${ctx.leadTime}.csv`

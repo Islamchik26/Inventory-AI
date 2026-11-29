@@ -11,6 +11,7 @@ import { SimulatedBadge } from '../ui/SimulatedBadge'
 import { EmptyState } from '../ui/States'
 import { StatusBadge } from '../ui/StatusBadge'
 import { useTableParams } from './useTableParams'
+import { deptLabel } from '../../lib/labels'
 
 interface Column {
   key: SortKey
@@ -33,7 +34,7 @@ export function RecommendationsTable({ storeId, recs, leadTime, review }: { stor
 
   const columns: Column[] = [
     { key: 'item', label: 'Item' },
-    { key: 'dept', label: 'Dept' },
+    { key: 'dept', label: 'Department' },
     { key: 'status', label: 'Status' },
     { key: 'stock', label: 'Stock now', numeric: true },
     { key: 'cover', label: 'Days of cover', numeric: true, tip: 'Stock now divided by the average daily forecast over the next 28 days.' },
@@ -77,7 +78,7 @@ export function RecommendationsTable({ storeId, recs, leadTime, review }: { stor
           <option value="all">All departments</option>
           {departments.map((d) => (
             <option key={d} value={d}>
-              {d}
+              {deptLabel(d)}
             </option>
           ))}
         </select>
@@ -163,7 +164,7 @@ export function RecommendationsTable({ storeId, recs, leadTime, review }: { stor
                       {r.itemId}
                     </AppLink>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-slate-600">{r.deptId}</td>
+                  <td className="px-3 py-2 whitespace-nowrap text-slate-600">{deptLabel(r.deptId)}</td>
                   <td className="px-3 py-2">
                     <StatusBadge status={r.status} />
                   </td>

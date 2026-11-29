@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { useData } from '../../data/DataContext'
 import { InventoryProvider } from '../../state/InventoryContext'
 import { Header } from './Header'
+import { categoryLabel, stateLabel } from '../../lib/labels'
 
 export function AppLayout() {
   const { meta } = useData()
@@ -30,7 +31,7 @@ export function AppLayout() {
           </Suspense>
         </main>
         <footer className="mx-auto max-w-7xl px-6 pb-8 pt-2 text-xs text-slate-400">
-          Team Gentlewomen · M5 Walmart data, {meta.state} · {meta.category} · top {meta.nItems} items × {meta.stores.length} stores · stock levels are
+          Team Gentlewomen · M5 Walmart data, {stateLabel(meta.state)} · {categoryLabel(meta.category)} · top {meta.nItems} items × {meta.stores.length} stores · stock levels are
           simulated
         </footer>
       </div>

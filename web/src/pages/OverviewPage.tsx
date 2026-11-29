@@ -6,12 +6,13 @@ import { useData } from '../data/DataContext'
 import { fmtInt, fmtPct } from '../lib/format'
 import { useInventory } from '../state/InventoryContext'
 import { usePageTitle } from '../state/usePageTitle'
+import { categoryLabel, stateLabel } from '../lib/labels'
 
 export function OverviewPage() {
   const data = useData()
   const { meta, stateTotal, modelComparison } = data
   const inv = useInventory()
-  usePageTitle(`${meta.state} overview`)
+  usePageTitle(`${stateLabel(meta.state)} overview`)
   const comparison = modelComparison.find((r) => r.model === inv.model)
   const needOrder = inv.total.shortageRisk + inv.total.reorder
 
@@ -22,7 +23,7 @@ export function OverviewPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-slate-900">
-          {meta.state} state overview · {meta.category}
+          {stateLabel(meta.state)} overview · {categoryLabel(meta.category)}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           {meta.stores.length} stores × top {meta.nItems} items = {fmtInt(data.seriesList.length)} item-store series. Orders and risks below use{' '}
@@ -68,7 +69,7 @@ export function OverviewPage() {
       </div>
 
       <TotalForecastCard
-        title={`${meta.state} total: daily units sold and forecast`}
+        title={`${stateLabel(meta.state)} total: daily units sold and forecast`}
         subtitle={`Last 8 weeks of sales and the 28-day ${inv.model} forecast, summed over all ${fmtInt(data.seriesList.length)} series`}
         total={stateTotal}
         model={inv.model}

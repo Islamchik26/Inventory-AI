@@ -32,6 +32,7 @@ describe('buildFindings on the real export', () => {
     expect(text).toContain("cut TFT's lost sales by 17%")
     expect(findings[3].title).toBe('Validation picked XGBoost')
     expect(text).toContain('On the test period LSTM did better')
+    expect(text).toContain('no accuracy gain on Store 1')
     expect(text).toContain('28.2% vs 27.8%')
   })
 })

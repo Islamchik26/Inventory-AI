@@ -8,6 +8,7 @@ import { buildFindings, isReference } from '../lib/models'
 import type { AccuracyByLevelRow, ModelComparisonRow, SimulationRow } from '../lib/types'
 import { usePageTitle } from '../state/usePageTitle'
 import { useSettings } from '../state/useSettings'
+import { categoryLabel, stateLabel } from '../lib/labels'
 
 const pct = (v: number) => fmtPct(v)
 const num2 = (v: number) => v.toFixed(2)
@@ -69,7 +70,7 @@ export function ModelsPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Model comparison</h1>
         <p className="mt-1 text-sm text-slate-500">
-          8 forecasting approaches trained on {meta.state} {meta.category} (top {meta.nItems} items × {meta.stores.length} stores). Lower error is better; the best value in each
+          8 forecasting approaches trained on {stateLabel(meta.state)} {categoryLabel(meta.category).toLowerCase()} sales (top {meta.nItems} items × {meta.stores.length} stores). Lower error is better; the best value in each
           column is highlighted. WAPE = sum of absolute errors ÷ sum of actual sales.
         </p>
       </div>

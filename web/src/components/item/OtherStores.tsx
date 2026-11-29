@@ -6,6 +6,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { SimulatedBadge } from '../ui/SimulatedBadge'
 import { EmptyState } from '../ui/States'
 import { StatusBadge } from '../ui/StatusBadge'
+import { storeLabel } from '../../lib/labels'
 
 /** The same item in the other stores, plus any transfers suggested for it. */
 export function OtherStores({ itemId, storeId, others, transfers }: { itemId: string; storeId: string; others: Recommendation[]; transfers: Transfer[] }) {
@@ -44,7 +45,7 @@ export function OtherStores({ itemId, storeId, others, transfers }: { itemId: st
                 <tr key={r.storeId} className="border-b border-slate-100 last:border-0 [&>td]:py-2">
                   <td>
                     <AppLink to={path(r.storeId)} className="font-medium text-teal-800 hover:underline">
-                      {r.storeId}
+                      {storeLabel(r.storeId)}
                     </AppLink>
                   </td>
                   <td>
@@ -66,11 +67,11 @@ export function OtherStores({ itemId, storeId, others, transfers }: { itemId: st
           <ul className="mt-1.5 space-y-1 text-sm">
             {transfers.map((t) => (
               <li key={`${t.fromStore}-${t.toStore}`} className="flex items-center gap-2">
-                <span className={t.fromStore === storeId ? 'font-semibold' : ''}>{t.fromStore}</span>
+                <span className={t.fromStore === storeId ? 'font-semibold' : ''}>{storeLabel(t.fromStore)}</span>
                 <span aria-label="to" className="text-slate-400">
                   →
                 </span>
-                <span className={t.toStore === storeId ? 'font-semibold' : ''}>{t.toStore}</span>
+                <span className={t.toStore === storeId ? 'font-semibold' : ''}>{storeLabel(t.toStore)}</span>
                 <span className="ml-auto font-semibold tabular-nums">{fmtInt(t.units)} units</span>
               </li>
             ))}

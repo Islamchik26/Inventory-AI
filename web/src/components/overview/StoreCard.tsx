@@ -5,6 +5,7 @@ import { AppLink } from '../ui/AppLink'
 import { Card } from '../ui/Card'
 import { ArrowRightIcon } from '../ui/icons'
 import { SimulatedBadge } from '../ui/SimulatedBadge'
+import { storeLabel } from '../../lib/labels'
 
 interface Props {
   storeId: string
@@ -29,7 +30,7 @@ export function StoreCard({ storeId, summary, transfersIn, transfersOut }: Props
   return (
     <Card className="flex flex-col p-5">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-base font-semibold text-slate-900">{storeId}</h3>
+        <h3 className="text-base font-semibold text-slate-900">{storeLabel(storeId)}</h3>
         <span className="text-xs text-slate-500">{fmtInt(summary.items)} items</span>
       </div>
 
@@ -52,7 +53,7 @@ export function StoreCard({ storeId, summary, transfersIn, transfersOut }: Props
         to={`/store/${storeId}`}
         className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-medium text-teal-700 hover:text-teal-900 hover:underline"
       >
-        Open {storeId} <ArrowRightIcon />
+        Open {storeLabel(storeId)} <ArrowRightIcon />
       </AppLink>
     </Card>
   )

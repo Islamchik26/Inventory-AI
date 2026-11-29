@@ -17,6 +17,7 @@ import { seriesKey } from '../lib/parse'
 import { useInventory } from '../state/InventoryContext'
 import { usePageTitle } from '../state/usePageTitle'
 import { useSettings } from '../state/useSettings'
+import { categoryLabel, deptLabel, stateLabel, storeLabel, storeList } from '../lib/labels'
 
 type BandMode = 'both' | '80' | '95' | 'off'
 const BAND_MODES: { value: BandMode; label: string }[] = [
@@ -35,7 +36,7 @@ export function ItemPage() {
   const [showActual, setShowActual] = useState(false)
   const [bandMode, setBandMode] = useState<BandMode>('both')
   const intervals = useIntervals(data.testDates)
-  usePageTitle(`${itemId} in ${storeId}`)
+  usePageTitle(`${itemId} in ${storeLabel(storeId)}`)
 
   const key = seriesKey(storeId, itemId)
   const series = data.series.get(key)
@@ -66,10 +67,10 @@ export function ItemPage() {
 
   if (!series || !rec) {
     return (
-      <EmptyState title={`No data for ${itemId} in ${storeId}`}>
-        The app covers the top {data.meta.nItems} {data.meta.category} items in {data.meta.stores.join(', ')}.{' '}
+      <EmptyState title={`No data for ${itemId} in ${storeLabel(storeId)}`}>
+        The app covers the top {data.meta.nItems} {categoryLabel(data.meta.category).toLowerCase()} items in {storeList(data.meta.stores)}.{' '}
         <AppLink to={data.meta.stores.includes(storeId) ? `/store/${storeId}` : '/'} className="font-medium text-teal-700 hover:underline">
-          {data.meta.stores.includes(storeId) ? `Back to ${storeId}` : 'Back to the overview'}
+          {data.meta.stores.includes(storeId) ? `Back to ${storeLabel(storeId)}` : 'Back to the overview'}
         </AppLink>
       </EmptyState>
     )
@@ -106,19 +107,19 @@ export function ItemPage() {
       <div>
         <nav className="text-xs text-slate-500" aria-label="Breadcrumb">
           <AppLink to="/" className="hover:underline">
-            {data.meta.state} overview
+            {stateLabel(data.meta.state)} overview
           </AppLink>{' '}
           /{' '}
           <AppLink to={`/store/${storeId}`} className="hover:underline">
-            {storeId}
+            {storeLabel(storeId)}
           </AppLink>{' '}
           / <span className="text-slate-700">{itemId}</span>
         </nav>
         <h1 className="mt-1 text-xl font-semibold text-slate-900">
-          {itemId} <span className="font-normal text-slate-500">in {storeId}</span>
+          {itemId} <span className="font-normal text-slate-500">in {storeLabel(storeId)}</span>
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Department {series.deptId} · {data.meta.category} · daily units sold
+          Department {deptLabel(series.deptId)} · {categoryLabel(data.meta.category)} · daily units sold
         </p>
       </div>
 

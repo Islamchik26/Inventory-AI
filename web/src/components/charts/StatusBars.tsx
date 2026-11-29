@@ -5,6 +5,7 @@ import type { InventorySummary } from '../../lib/inventory'
 import type { Status } from '../../lib/types'
 import { AlertIcon, CartIcon, CheckIcon } from '../ui/icons'
 import { AppLink } from '../ui/AppLink'
+import { storeLabel } from '../../lib/labels'
 
 const PARTS: { status: Status; key: 'shortageRisk' | 'reorder' | 'ok'; ink: string; icon: ReactNode }[] = [
   { status: 'Shortage risk', key: 'shortageRisk', ink: '#ffffff', icon: <AlertIcon className="h-3 w-3" /> },
@@ -29,10 +30,10 @@ export function StatusBars({ rows }: { rows: { storeId: string; summary: Invento
           <AppLink
             key={storeId}
             to={`/store/${storeId}`}
-            className="group grid grid-cols-[3.5rem_1fr] items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
-            aria-label={`${storeId}: ${PARTS.map((p) => `${summary[p.key]} ${p.status}`).join(', ')} of ${summary.items} items`}
+            className="group grid grid-cols-[4rem_1fr] items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            aria-label={`${storeLabel(storeId)}: ${PARTS.map((p) => `${summary[p.key]} ${p.status}`).join(', ')} of ${summary.items} items`}
           >
-            <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900">{storeId}</span>
+            <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900">{storeLabel(storeId)}</span>
             <div className="flex h-7 gap-0.5">
               {PARTS.map((p) => {
                 const n = summary[p.key]
@@ -41,7 +42,7 @@ export function StatusBars({ rows }: { rows: { storeId: string; summary: Invento
                 return (
                   <div
                     key={p.status}
-                    title={`${storeId} · ${p.status}: ${fmtInt(n)} items (${Math.round(share * 100)}%)`}
+                    title={`${storeLabel(storeId)} · ${p.status}: ${fmtInt(n)} items (${Math.round(share * 100)}%)`}
                     className="flex items-center gap-1 overflow-hidden rounded px-1.5 text-xs font-medium transition-opacity group-hover:opacity-90"
                     style={{ width: `${share * 100}%`, background: STATUS_COLOR[p.status], color: p.ink }}
                   >
