@@ -1,12 +1,17 @@
 import { StatusBars } from '../components/charts/StatusBars'
 import { TotalForecastCard } from '../components/charts/TotalForecastCard'
 import { StoreCard } from '../components/overview/StoreCard'
+import { AnimatedNumber } from '../components/ui/AnimatedNumber'
 import { Card, CardHeader, KpiCard } from '../components/ui/Card'
 import { useData } from '../data/DataContext'
 import { fmtInt, fmtPct } from '../lib/format'
 import { useInventory } from '../state/InventoryContext'
 import { usePageTitle } from '../state/usePageTitle'
 import { categoryLabel, stateLabel } from '../lib/labels'
+import { stagger } from '../lib/motion'
+
+// Entrance animation (skipped when the user prefers reduced motion); `style={{ animationDelay }}` staggers it.
+const ENTER = 'motion-safe:animate-fade-up'
 
 export function OverviewPage() {
   const data = useData()
@@ -21,7 +26,7 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className={ENTER}>
         <h1 className="text-xl font-semibold text-slate-900">
           {stateLabel(meta.state)} overview · {categoryLabel(meta.category)}
         </h1>
@@ -34,25 +39,33 @@ export function OverviewPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Forecast demand, next 7 days"
-          value={fmtInt(inv.total.forecast7dUnits)}
+          value={<AnimatedNumber value={inv.total.forecast7dUnits} />}
           unit="units"
           detail={`All stores, ${inv.model}`}
+          className={ENTER}
+          style={{ animationDelay: stagger(1) }}
         />
         <KpiCard
           label="Items at shortage risk"
-          value={fmtInt(inv.total.shortageRisk)}
+          value={<AnimatedNumber value={inv.total.shortageRisk} />}
           unit={`of ${fmtInt(inv.total.items)}`}
           detail={`Could run out within the ${inv.params.leadTime}-day lead time`}
+          className={ENTER}
+          style={{ animationDelay: stagger(2) }}
         />
         <KpiCard
           label="Units to order"
-          value={fmtInt(inv.total.orderUnits)}
+          value={<AnimatedNumber value={inv.total.orderUnits} />}
           unit="units"
           detail={`${fmtInt(needOrder)} item-store series need an order`}
+          className={ENTER}
+          style={{ animationDelay: stagger(3) }}
         />
         <KpiCard
           label="Forecast model"
           value={inv.model}
+          className={ENTER}
+          style={{ animationDelay: stagger(4) }}
           detail={
             comparison
               ? `Test error (WAPE): ${fmtPct(comparison.wapeTest)} daily, ${fmtPct(comparison.wape7dTest)} on 7-day totals`
@@ -68,14 +81,16 @@ export function OverviewPage() {
         />
       </div>
 
-      <TotalForecastCard
+      <div className={ENTER} style={{ animationDelay: stagger(5) }}>
+        <TotalForecastCard
         title={`${stateLabel(meta.state)} total: daily units sold and forecast`}
         subtitle={`Last 8 weeks of sales and the 28-day ${inv.model} forecast, summed over all ${fmtInt(data.seriesList.length)} series`}
         total={stateTotal}
         model={inv.model}
-      />
+        />
+      </div>
 
-      <section aria-labelledby="stores-heading" className="space-y-4">
+      <section aria-labelledby="stores-heading" className={`space-y-4 ${ENTER}`} style={{ animationDelay: stagger(6) }}>
         <h2 id="stores-heading" className="text-base font-semibold text-slate-900">
           Stores
         </h2>

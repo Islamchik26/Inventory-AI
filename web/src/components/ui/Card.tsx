@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</section>
+export function Card({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`} style={style}>
+      {children}
+    </section>
+  )
 }
 
 export function CardHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -16,9 +20,19 @@ export function CardHeader({ title, subtitle, actions }: { title: ReactNode; sub
   )
 }
 
-export function KpiCard({ label, value, unit, detail, extra }: { label: string; value: ReactNode; unit?: string; detail?: ReactNode; extra?: ReactNode }) {
+interface KpiCardProps {
+  label: string
+  value: ReactNode
+  unit?: string
+  detail?: ReactNode
+  extra?: ReactNode
+  className?: string
+  style?: CSSProperties
+}
+
+export function KpiCard({ label, value, unit, detail, extra, className = '', style }: KpiCardProps) {
   return (
-    <Card className="flex flex-col px-5 py-4">
+    <Card className={`flex flex-col px-5 py-4 ${className}`} style={style}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-slate-500">{label}</p>
         {extra}

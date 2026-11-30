@@ -1,1 +1,18 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Gentle entrance for the overview's sections. Use as motion-safe:animate-fade-up, so it is skipped
+     for people who ask their system for reduced motion. "both" keeps the element hidden until its delay. */
+  --animate-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
