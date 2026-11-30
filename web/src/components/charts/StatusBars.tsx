@@ -10,6 +10,7 @@ import { prefersReducedMotion } from '../../state/useAnimatedNumber'
 
 /** Matches the stores section's entrance delay on the overview, so the growth is visible. */
 const GROW_DELAY_MS = 550
+let hasGrown = false
 
 const PARTS: { status: Status; key: 'shortageRisk' | 'reorder' | 'ok'; ink: string; icon: ReactNode }[] = [
   { status: 'Shortage risk', key: 'shortageRisk', ink: '#ffffff', icon: <AlertIcon className="h-3 w-3" /> },
@@ -21,10 +22,13 @@ const PARTS: { status: Status; key: 'shortageRisk' | 'reorder' | 'ok'; ink: stri
 export function StatusBars({ rows }: { rows: { storeId: string; summary: InventorySummary }[] }) {
   // Bars start empty and grow once their section has faded in (see OverviewPage); CSS transitions also
   // animate later changes. With reduced motion they appear at full size straight away.
-  const [grown, setGrown] = useState(prefersReducedMotion)
+  const [grown, setGrown] = useState(() => hasGrown || prefersReducedMotion())
   useEffect(() => {
     if (grown) return
-    const timer = setTimeout(() => setGrown(true), GROW_DELAY_MS)
+    const timer = setTimeout(() => {
+      hasGrown = true
+      setGrown(true)
+    }, GROW_DELAY_MS)
     return () => clearTimeout(timer)
   }, [grown])
 

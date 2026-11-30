@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { fmt1, fmtDays, fmtInt } from '../../lib/format'
 import type { Recommendation } from '../../lib/inventory'
@@ -12,6 +12,9 @@ import { EmptyState } from '../ui/States'
 import { StatusBadge } from '../ui/StatusBadge'
 import { useTableParams } from './useTableParams'
 import { deptLabel } from '../../lib/labels'
+
+/** Rows rendered in the first pass: more than fit the table's scroll area. */
+const FIRST_PAINT_ROWS = 40
 
 interface Column {
   key: SortKey
@@ -30,6 +33,10 @@ export function RecommendationsTable({ storeId, recs, leadTime, review }: { stor
   const narrowed = useMemo(() => filterRecs(recs, { dept: filters.dept, query: filters.query }), [recs, filters.dept, filters.query])
   const counts = useMemo(() => countByStatus(narrowed), [narrowed])
   const rows = useMemo(() => sortRecs(filterRecs(narrowed, { status: filters.status }), sortKey, sortDir), [narrowed, filters.status, sortKey, sortDir])
+  // First paint renders only the rows that fit the scroll area; the rest follow right after. This keeps page
+  // switches (and their transition) quick, since 300 full rows take most of the store page's render time.
+  const firstRows = useMemo(() => rows.slice(0, FIRST_PAINT_ROWS), [rows])
+  const shownRows = useDeferredValue(rows, firstRows)
   const hasFilters = filters.status !== 'all' || filters.dept !== 'all' || filters.query !== ''
 
   const columns: Column[] = [
@@ -150,12 +157,12 @@ export function RecommendationsTable({ storeId, recs, leadTime, review }: { stor
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {shownRows.map((r) => (
                 <tr
                   key={r.key}
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest('a,button')) return
-                    navigate({ pathname: itemPath(r), search })
+                    navigate({ pathname: itemPath(r), search }, { viewTransition: true })
                   }}
                   className="cursor-pointer hover:bg-slate-50 [&>td]:border-b [&>td]:border-slate-100"
                 >

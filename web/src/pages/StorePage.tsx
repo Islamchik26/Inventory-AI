@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import { TotalForecastCard } from '../components/charts/TotalForecastCard'
 import { RecommendationsTable } from '../components/store/RecommendationsTable'
 import { TransfersPanel } from '../components/store/TransfersPanel'
+import { AnimatedNumber } from '../components/ui/AnimatedNumber'
 import { AppLink } from '../components/ui/AppLink'
 import { Card, CardHeader, KpiCard } from '../components/ui/Card'
 import { SimulatedBadge } from '../components/ui/SimulatedBadge'
@@ -85,17 +86,17 @@ export function StorePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Forecast demand, next 7 days" value={fmtInt(summary.forecast7dUnits)} unit="units" detail={`${storeLabel(storeId)}, ${inv.model}`} />
+        <KpiCard label="Forecast demand, next 7 days" value={<AnimatedNumber value={summary.forecast7dUnits} memoryKey="store.forecast7d" />} unit="units" detail={`${storeLabel(storeId)}, ${inv.model}`} />
         <KpiCard
           label="Items at shortage risk"
-          value={fmtInt(summary.shortageRisk)}
+          value={<AnimatedNumber value={summary.shortageRisk} memoryKey="store.shortageRisk" />}
           unit={`of ${fmtInt(summary.items)}`}
           detail={`${fmtInt(summary.reorder)} more to reorder, ${fmtInt(summary.ok)} OK`}
         />
-        <KpiCard label="Units to order" value={fmtInt(summary.orderUnits)} unit="units" detail={`Across ${fmtInt(toOrder)} items`} />
+        <KpiCard label="Units to order" value={<AnimatedNumber value={summary.orderUnits} memoryKey="store.orderUnits" />} unit="units" detail={`Across ${fmtInt(toOrder)} items`} />
         <KpiCard
           label="Stock now"
-          value={fmtInt(summary.stockUnits)}
+          value={<AnimatedNumber value={summary.stockUnits} memoryKey="store.stockUnits" />}
           unit="units"
           detail={avgDailyForecast > 0 ? `About ${fmt1(summary.stockUnits / avgDailyForecast)} days of forecast demand` : undefined}
           extra={<SimulatedBadge align="right" />}
@@ -115,7 +116,7 @@ export function StorePage() {
           subtitle="Most urgent first. Select a row to see the item's forecast and inventory details. Sort by any column."
         />
         <div className="pt-3">
-          <RecommendationsTable storeId={storeId} recs={recs} leadTime={inv.params.leadTime} review={inv.params.review} />
+          <RecommendationsTable key={storeId} storeId={storeId} recs={recs} leadTime={inv.params.leadTime} review={inv.params.review} />
         </div>
       </Card>
 

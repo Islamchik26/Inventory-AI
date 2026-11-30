@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useData } from '../../data/DataContext'
 import { InventoryProvider } from '../../state/InventoryContext'
@@ -9,17 +9,28 @@ export function AppLayout() {
   const { meta } = useData()
   const { pathname } = useLocation()
 
-  // New page: start at the top (changing a control keeps the scroll position).
+  // New page: start at the top (changing a control keeps the scroll position). A layout effect runs before the
+  // page transition's new snapshot is taken, so the new page slides in already scrolled to the top.
   // Braces matter: an effect may only return a cleanup function, and newer browsers return a Promise from scrollTo.
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  // Preload the other pages once the overview is up, so the first tab switch doesn't show a spinner.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void import('../../pages/StorePage')
+      void import('../../pages/ItemPage')
+      void import('../../pages/ModelsPage')
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
     <InventoryProvider>
       <div className="min-h-screen">
         <Header />
-        <main className="mx-auto max-w-7xl px-6 py-6">
+        <main className="vt-page mx-auto max-w-7xl px-6 py-6">
           <Suspense
             fallback={
               <div className="flex justify-center py-24" role="status" aria-label="Loading page">

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { StatusBars } from '../components/charts/StatusBars'
 import { TotalForecastCard } from '../components/charts/TotalForecastCard'
 import { StoreCard } from '../components/overview/StoreCard'
@@ -11,13 +12,19 @@ import { categoryLabel, stateLabel } from '../lib/labels'
 import { stagger } from '../lib/motion'
 
 // Entrance animation (skipped when the user prefers reduced motion); `style={{ animationDelay }}` staggers it.
-const ENTER = 'motion-safe:animate-fade-up'
+// It plays on the first visit only: coming back via the tabs uses the page transition instead.
+const ENTER_CLASS = 'motion-safe:animate-fade-up'
+let hasEntered = false
 
 export function OverviewPage() {
   const data = useData()
   const { meta, stateTotal, modelComparison } = data
   const inv = useInventory()
   usePageTitle(`${stateLabel(meta.state)} overview`)
+  const [ENTER] = useState(() => (hasEntered ? '' : ENTER_CLASS))
+  useEffect(() => {
+    hasEntered = true
+  }, [])
   const comparison = modelComparison.find((r) => r.model === inv.model)
   const needOrder = inv.total.shortageRisk + inv.total.reorder
 
@@ -39,7 +46,7 @@ export function OverviewPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Forecast demand, next 7 days"
-          value={<AnimatedNumber value={inv.total.forecast7dUnits} />}
+          value={<AnimatedNumber value={inv.total.forecast7dUnits} memoryKey="overview.forecast7d" />}
           unit="units"
           detail={`All stores, ${inv.model}`}
           className={ENTER}
@@ -47,7 +54,7 @@ export function OverviewPage() {
         />
         <KpiCard
           label="Items at shortage risk"
-          value={<AnimatedNumber value={inv.total.shortageRisk} />}
+          value={<AnimatedNumber value={inv.total.shortageRisk} memoryKey="overview.shortageRisk" />}
           unit={`of ${fmtInt(inv.total.items)}`}
           detail={`Could run out within the ${inv.params.leadTime}-day lead time`}
           className={ENTER}
@@ -55,7 +62,7 @@ export function OverviewPage() {
         />
         <KpiCard
           label="Units to order"
-          value={<AnimatedNumber value={inv.total.orderUnits} />}
+          value={<AnimatedNumber value={inv.total.orderUnits} memoryKey="overview.orderUnits" />}
           unit="units"
           detail={`${fmtInt(needOrder)} item-store series need an order`}
           className={ENTER}
