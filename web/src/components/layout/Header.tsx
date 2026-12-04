@@ -4,6 +4,7 @@ import { AppLink, AppNavLink } from '../ui/AppLink'
 import { InfoTip } from '../ui/InfoTip'
 import { CalendarIcon } from '../ui/icons'
 import { GlobalControls } from './GlobalControls'
+import { ThemeToggle } from './ThemeToggle'
 import { storeLabel } from '../../lib/labels'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
@@ -33,7 +34,7 @@ export function Header() {
             Models
           </AppNavLink>
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
           <InfoTip
             align="right"
             tip={`Retrospective demo: "today" is set to ${fmtDateLong(today)} and forecasts start the next day. The forecast period has already happened, so the app can also show what actually sold.`}
@@ -43,6 +44,7 @@ export function Header() {
               <span className="font-medium">Today (simulated):</span> {fmtDateLong(today)}
             </span>
           </InfoTip>
+          <ThemeToggle />
         </div>
       </div>
       <div className="border-t border-slate-100 bg-slate-50/80">

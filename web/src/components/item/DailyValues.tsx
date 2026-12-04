@@ -1,9 +1,10 @@
-import { modelColor } from '../../lib/colors'
+import { useChartPalette } from '../../state/ThemeContext'
 import { fmt1, fmtDateLong } from '../../lib/format'
 import type { ForecastBand, ForecastLine } from '../charts/ForecastChart'
 
 /** The chart's forecast-period values as a table (readable without hovering). */
 export function DailyValues({ dates, actual, showActual, forecasts, bands }: { dates: string[]; actual: number[]; showActual: boolean; forecasts: ForecastLine[]; bands: ForecastBand[] }) {
+  const pal = useChartPalette()
   return (
     <details className="group rounded-xl border border-slate-200 bg-white shadow-sm">
       <summary className="cursor-pointer list-none px-5 py-3 text-sm font-medium text-slate-700 outline-none select-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-600">
@@ -24,7 +25,7 @@ export function DailyValues({ dates, actual, showActual, forecasts, bands }: { d
               {forecasts.map((f) => (
                 <th key={f.model} scope="col" className="text-right">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-0.5 w-3 rounded" style={{ background: modelColor(f.model) }} />
+                    <span className="h-0.5 w-3 rounded" style={{ background: pal.model(f.model) }} />
                     {f.model}
                   </span>
                 </th>

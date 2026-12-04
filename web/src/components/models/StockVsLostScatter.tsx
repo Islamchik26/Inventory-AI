@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CHART, modelColor } from '../../lib/colors'
+import { useChartPalette } from '../../state/ThemeContext'
 import { fmt1, fmtInt, fmtPct, niceScale } from '../../lib/format'
 import type { SimulationRow } from '../../lib/types'
 import { ChartLegend } from '../charts/ChartLegend'
@@ -28,6 +28,7 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y <
 
 /** Average stock held vs lost sales per model (lower-left is better). Custom SVG so labels can be placed without collisions. */
 export function StockVsLostScatter({ rows }: { rows: SimulationRow[] }) {
+  const pal = useChartPalette()
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<string | null>(null)
 
@@ -66,42 +67,42 @@ export function StockVsLostScatter({ rows }: { rows: SimulationRow[] }) {
 
   return (
     <div>
-      <ChartLegend items={rows.map((r) => ({ label: r.model, color: modelColor(r.model), shape: 'box' as const }))} />
+      <ChartLegend items={rows.map((r) => ({ label: r.model, color: pal.model(r.model), shape: 'box' as const }))} />
       <div ref={ref} className="relative mt-2" style={{ height: H }}>
         {sx && sy && (
           <svg width={width} height={H} role="img" aria-label="Average stock held versus lost sales per model; lower-left is better">
             {ys.map((t) => (
               <g key={`y${t}`}>
-                <line x1={M.left} x2={width - M.right} y1={sy(t)} y2={sy(t)} stroke={CHART.grid} />
-                <text x={M.left - 8} y={sy(t) + 4} textAnchor="end" fontSize={11} fill={CHART.tick} className="tabular-nums">
+                <line x1={M.left} x2={width - M.right} y1={sy(t)} y2={sy(t)} stroke={pal.grid} />
+                <text x={M.left - 8} y={sy(t) + 4} textAnchor="end" fontSize={11} fill={pal.tick} className="tabular-nums">
                   {fmtInt(t)}
                 </text>
               </g>
             ))}
             {xs.map((t) => (
-              <text key={`x${t}`} x={sx(t)} y={H - M.bottom + 18} textAnchor="middle" fontSize={11} fill={CHART.tick}>
+              <text key={`x${t}`} x={sx(t)} y={H - M.bottom + 18} textAnchor="middle" fontSize={11} fill={pal.tick}>
                 {fmt1(t).replace(/\.0$/, '')}
               </text>
             ))}
-            <line x1={M.left} x2={width - M.right} y1={H - M.bottom} y2={H - M.bottom} stroke={CHART.axis} />
-            <text x={M.left + (width - M.left - M.right) / 2} y={H - 6} textAnchor="middle" fontSize={11} fill={CHART.tick}>
+            <line x1={M.left} x2={width - M.right} y1={H - M.bottom} y2={H - M.bottom} stroke={pal.axis} />
+            <text x={M.left + (width - M.left - M.right) / 2} y={H - 6} textAnchor="middle" fontSize={11} fill={pal.tick}>
               Average stock held (units per series)
             </text>
-            <text transform={`translate(14 ${M.top + (H - M.top - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize={11} fill={CHART.tick}>
+            <text transform={`translate(14 ${M.top + (H - M.top - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize={11} fill={pal.tick}>
               Lost sales (units)
             </text>
-            <text x={M.left + 8} y={H - M.bottom - 8} fontSize={11} fill={CHART.tick} fontStyle="italic">
+            <text x={M.left + 8} y={H - M.bottom - 8} fontSize={11} fill={pal.tick} fontStyle="italic">
               ← lower-left is better
             </text>
 
             {points.map((p) => (
               <g key={p.row.model} onPointerEnter={() => setHover(p.row.model)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(p.row.model)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${p.row.model}: average stock ${fmt1(p.row.avgStock)}, lost sales ${fmtInt(p.row.lostSales)}`} className="outline-none">
                 <circle cx={p.x} cy={p.y} r={12} fill="transparent" />
-                <circle cx={p.x} cy={p.y} r={hover === p.row.model ? 6.5 : 5} fill={modelColor(p.row.model)} stroke="#fff" strokeWidth={2} />
+                <circle cx={p.x} cy={p.y} r={hover === p.row.model ? 6.5 : 5} fill={pal.model(p.row.model)} stroke={pal.surface} strokeWidth={2} />
               </g>
             ))}
             {labels.map((l) => (
-              <text key={l.model} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={11} fill="#334155" pointerEvents="none">
+              <text key={l.model} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={11} fill={pal.label} pointerEvents="none">
                 {l.model}
               </text>
             ))}
@@ -113,7 +114,7 @@ export function StockVsLostScatter({ rows }: { rows: SimulationRow[] }) {
             style={{ left: Math.min(hovered.x + 14, width - 200), top: Math.max(hovered.y - 60, 0) }}
           >
             <p className="mb-1 flex items-center gap-1.5 font-medium text-slate-700">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: modelColor(hovered.row.model) }} />
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: pal.model(hovered.row.model) }} />
               {hovered.row.model}
             </p>
             <p>

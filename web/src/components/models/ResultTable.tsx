@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { modelColor } from '../../lib/colors'
+import { useChartPalette } from '../../state/ThemeContext'
 import { bestIndexes, type Best } from '../../lib/models'
 import { InfoTip } from '../ui/InfoTip'
 import { InfoIcon } from '../ui/icons'
@@ -26,9 +26,10 @@ interface Props<T> {
 }
 
 export function ModelName({ model }: { model: string }) {
+  const pal = useChartPalette()
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <span className="h-0.5 w-3.5 rounded" style={{ background: modelColor(model) }} />
+      <span className="h-0.5 w-3.5 rounded" style={{ background: pal.model(model) }} />
       {model}
     </span>
   )

@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, useRouteError } from 'react-router
 import { AppLayout } from './components/layout/AppLayout'
 import { ErrorPanel, LoadingScreen } from './components/ui/States'
 import { DataProvider } from './data/DataContext'
+import { ThemeProvider } from './state/ThemeContext'
 import { OverviewPage } from './pages/OverviewPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -39,18 +40,20 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <DataProvider
-      fallback={(state) =>
-        state.status === 'error' ? (
-          <ErrorPanel title="Could not load the data">
-            <p>{state.error}</p>
-          </ErrorPanel>
-        ) : (
-          <LoadingScreen />
-        )
-      }
-    >
-      <RouterProvider router={router} />
-    </DataProvider>
+    <ThemeProvider>
+      <DataProvider
+        fallback={(state) =>
+          state.status === 'error' ? (
+            <ErrorPanel title="Could not load the data">
+              <p>{state.error}</p>
+            </ErrorPanel>
+          ) : (
+            <LoadingScreen />
+          )
+        }
+      >
+        <RouterProvider router={router} />
+      </DataProvider>
+    </ThemeProvider>
   )
 }

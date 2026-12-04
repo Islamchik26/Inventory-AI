@@ -6,6 +6,13 @@
     <title>Inventory AI · Demand forecasts and reorder planning</title>
     <meta name="description" content="Forecasts daily demand for 300 Walmart food items in 4 California stores and turns it into shortage warnings and reorder suggestions. Team Gentlewomen." />
     <meta name="theme-color" content="#0E3B38" />
+    <script>
+      // Apply dark mode before the first paint (no white flash). Same rule as src/lib/theme.ts.
+      try {
+        var t = localStorage.getItem('inventory-ai-theme')
+        if (t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

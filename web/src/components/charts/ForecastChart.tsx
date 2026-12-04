@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CHART, SALES_COLOR, modelColor } from '../../lib/colors'
+import { useChartPalette } from '../../state/ThemeContext'
 import { axisFormatter, fmt1, fmtDateLong, fmtDateShort, fmtInt, niceTicks } from '../../lib/format'
 import { ChartLegend, type LegendItem } from './ChartLegend'
 
@@ -54,6 +54,7 @@ export function ForecastChart({
   height = 300,
   decimals = 0,
 }: ForecastChartProps) {
+  const pal = useChartPalette()
   const start = Math.max(0, historyDates.length - historyDays)
   const today = historyDates.at(-1)
 
@@ -91,12 +92,12 @@ export function ForecastChart({
   }, [rows])
 
   const legend: LegendItem[] = [
-    { label: showActual ? 'Actual sales' : 'Sales (history)', color: SALES_COLOR },
-    ...forecasts.map((f) => ({ label: `${f.model} forecast`, color: modelColor(f.model) })),
+    { label: showActual ? 'Actual sales' : 'Sales (history)', color: pal.sales },
+    ...forecasts.map((f) => ({ label: `${f.model} forecast`, color: pal.model(f.model) })),
     ...bands.map((b) => ({
       label: `${b.model} ${b.level}% range`,
-      color: `${modelColor(b.model)}${b.level === 80 ? '66' : '33'}`,
-      outline: modelColor(b.model),
+      color: `${pal.model(b.model)}${b.level === 80 ? '66' : '33'}`,
+      outline: pal.model(b.model),
       shape: 'box' as const,
     })),
   ]
@@ -107,39 +108,39 @@ export function ForecastChart({
       <div style={{ height }} className="mt-2">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={rows} margin={{ top: 16, right: 28, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke={CHART.grid} />
+            <CartesianGrid vertical={false} stroke={pal.grid} />
             {testDates.length > 0 && (
               <ReferenceArea
                 x1={testDates[0]}
                 x2={testDates.at(-1)}
-                fill={CHART.forecastWash}
+                fill={pal.forecastWash}
                 fillOpacity={1}
                 ifOverflow="extendDomain"
-                label={{ value: 'Forecast period', position: 'insideTopRight', fill: CHART.tick, fontSize: 11 }}
+                label={{ value: 'Forecast period', position: 'insideTopRight', fill: pal.tick, fontSize: 11 }}
               />
             )}
             <XAxis
               dataKey="date"
               ticks={ticks}
               tickFormatter={fmtDateShort}
-              tick={{ fill: CHART.tick, fontSize: 11 }}
+              tick={{ fill: pal.tick, fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: CHART.axis }}
+              axisLine={{ stroke: pal.axis }}
               interval={0}
               minTickGap={8}
             />
-            <YAxis ticks={yTicks} domain={[0, yTicks.at(-1)!]} tickFormatter={yTick} tick={{ fill: CHART.tick, fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
-            {today && <ReferenceLine x={today} stroke={CHART.today} strokeWidth={1} label={{ value: 'Today', position: 'insideTopLeft', fill: CHART.tick, fontSize: 11 }} />}
+            <YAxis ticks={yTicks} domain={[0, yTicks.at(-1)!]} tickFormatter={yTick} tick={{ fill: pal.tick, fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
+            {today && <ReferenceLine x={today} stroke={pal.today} strokeWidth={1} label={{ value: 'Today', position: 'insideTopLeft', fill: pal.tick, fontSize: 11 }} />}
             <Tooltip
-              cursor={{ stroke: CHART.today, strokeWidth: 1 }}
+              cursor={{ stroke: pal.today, strokeWidth: 1 }}
               content={({ active, label }) => {
                 const row = active && label !== undefined ? byDate.get(String(label)) : undefined
                 if (!row) return null
                 const isForecast = row.date > (today ?? '')
                 const items = [
-                  ...(row.sales !== undefined ? [{ name: isForecast ? 'Actual sales' : 'Sales', color: SALES_COLOR, value: row.sales }] : []),
+                  ...(row.sales !== undefined ? [{ name: isForecast ? 'Actual sales' : 'Sales', color: pal.sales, value: row.sales }] : []),
                   ...forecasts
-                    .map((f, i) => ({ name: f.model, color: modelColor(f.model), value: row[fKey(i)] as number | undefined }))
+                    .map((f, i) => ({ name: f.model, color: pal.model(f.model), value: row[fKey(i)] as number | undefined }))
                     .filter((x) => x.value !== undefined),
                 ]
                 const ranges = bands
@@ -177,7 +178,7 @@ export function ForecastChart({
                 type="linear"
                 dataKey={bKey(i)}
                 stroke="none"
-                fill={modelColor(b.model)}
+                fill={pal.model(b.model)}
                 fillOpacity={BAND_OPACITY[b.level]}
                 activeDot={false}
                 isAnimationActive={false}
@@ -186,10 +187,10 @@ export function ForecastChart({
             <Line
               type="linear"
               dataKey="sales"
-              stroke={SALES_COLOR}
+              stroke={pal.sales}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2 }}
+              activeDot={{ r: 4, stroke: pal.surface, strokeWidth: 2 }}
               isAnimationActive={false}
               connectNulls={false}
             />
@@ -199,10 +200,10 @@ export function ForecastChart({
                 type="linear"
                 dataKey={fKey(i)}
                 name={f.model}
-                stroke={modelColor(f.model)}
+                stroke={pal.model(f.model)}
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2 }}
+                activeDot={{ r: 4, stroke: pal.surface, strokeWidth: 2 }}
                 isAnimationActive={false}
               />
             ))}

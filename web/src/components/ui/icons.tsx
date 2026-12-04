@@ -41,3 +41,16 @@ export const CalendarIcon = ({ className = 'h-3.5 w-3.5' }: IconProps) => (
     <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
   </svg>
 )
+
+export const SunIcon = ({ className = 'h-4 w-4' }: IconProps) => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className={`${base} ${className}`}>
+    <circle cx="8" cy="8" r="3" />
+    <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" />
+  </svg>
+)
+
+export const MoonIcon = ({ className = 'h-4 w-4' }: IconProps) => (
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={`${base} ${className}`}>
+    <path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a.5.5 0 0 0-.7-.6A6.5 6.5 0 1 0 14.2 10.9a.5.5 0 0 0-.6-.7Z" />
+  </svg>
+)

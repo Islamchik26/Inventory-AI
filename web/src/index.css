@@ -1,5 +1,58 @@
 @import 'tailwindcss';
 
+/* Dark mode: the `dark` class on <html> (set by the toggle, or by the system setting until the user chooses). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
+}
+
+/* The app uses seven Tailwind color families. In dark mode the same class names resolve to dark-tuned values:
+   surfaces get darker as they go "down" (page < card < hover), text gets lighter, and tints become deep shades
+   with light text, so every component follows without per-component dark: classes. */
+html.dark {
+  color-scheme: dark;
+
+  --color-white: #0f172a; /* cards, header, inputs */
+  --color-slate-50: #0b1120; /* page background, table headers */
+  --color-slate-100: #1a2335; /* hover and active fills */
+  --color-slate-200: #243049; /* borders and dividers */
+  --color-slate-300: #334155; /* stronger borders, inactive keys */
+  --color-slate-400: #64748b; /* placeholders, muted icons */
+  --color-slate-500: #94a3b8; /* secondary text */
+  --color-slate-600: #b4c0d0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9; /* primary text; dark chips become light chips */
+
+  --color-teal-50: #0b2b2a;
+  --color-teal-600: #2dd4bf;
+  --color-teal-700: #5eead4; /* links, primary button (with dark text) */
+  --color-teal-800: #99f6e4;
+  --color-teal-900: #ccfbf1;
+
+  --color-red-50: #2a1215;
+  --color-red-200: #5b1d22;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-amber-50: #2a1f06;
+  --color-amber-300: #78530f;
+  --color-amber-600: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+
+  --color-emerald-50: #062a1e;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+
+  --color-violet-50: #1f1638;
+  --color-violet-600: #a78bfa;
+  --color-violet-700: #c4b5fd;
+}
+
 @theme {
   /* Gentle entrance for the overview's sections. Use as motion-safe:animate-fade-up, so it is skipped
      for people who ask their system for reduced motion. "both" keeps the element hidden until its delay. */
@@ -53,4 +106,10 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Switching theme cross-fades the whole page as one layer, instead of sliding the content like a page change. */
+html.theme-switching .vt-page,
+html.theme-switching .vt-header {
+  view-transition-name: none;
 }
